@@ -4,24 +4,15 @@ import './AdminDashboard.css'
 
 // Get the user's approval status even if the API uses a different field name.
 const getApprovalStatus = (user) => {
-  const status =
-    user.approval_status ??
-    user.approvalStatus ??
-    user.status
+  const status = user.approval_status ?? user.approvalStatus
 
-  if (status) {
-    return String(status).toLowerCase()
+  if (status !== undefined && status !== null && status !== '') {
+    return String(status).trim().toLowerCase()
   }
 
-  if (user.is_approved === true) {
-    return 'approved'
-  }
+  if (user.is_approved === true) return 'approved'
+  if (user.is_approved === false) return 'pending'
 
-  if (user.is_approved === false) {
-    return 'pending'
-  }
-
-  // Default to pending when the API does not provide a status.
   return 'pending'
 }
 
@@ -187,19 +178,17 @@ function AdminDashboard() {
     }
   }
 
-  // LOAD DASHBOARD DATA
-  useEffect(() => {
-    fetchStats()
-    fetchUsers()
-    fetchFlights()
-    fetchBookings()
-  }, [])
+  // PROCESS REFUND
+  const handleProcessRefund = async (bookingId) => {
+    const confirmRefund = window.confirm(
+      'Are you sure you want to mark this refund as processed?'
+    )
 
-  // APPROVE OR REJECT USERS
-  const handleApproval = async (userId, action) => {
+    if (!confirmRefund) return
+
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/admin/users/${userId}/${action}/`,
+        `http://127.0.0.1:8000/api/bookings/${bookingId}/refund/`,
         {
           method: 'POST',
           headers: {
@@ -211,19 +200,90 @@ function AdminDashboard() {
       const data = await response.json()
 
       if (!response.ok) {
-        alert(data.detail || 'Action failed.')
+        alert(data.error || 'Unable to process refund.')
         return
       }
 
-      alert(data.message || `User ${action}d successfully!`)
+      alert(data.message || 'Refund processed successfully!')
 
-      fetchUsers()
-      fetchStats()
+      // Update the booking status immediately
+      setBookings((currentBookings) =>
+        currentBookings.map((booking) =>
+          booking.id === bookingId
+            ? { ...booking, payment_status: 'refunded' }
+            : booking
+        )
+      )
+
     } catch (error) {
       alert('Unable to connect to the server.')
     }
   }
 
+
+  // LOAD DASHBOARD DATA
+  useEffect(() => {
+    fetchStats()
+    fetchUsers()
+    fetchFlights()
+    fetchBookings()
+  }, [])
+
+  // APPROVE OR REJECT USERS
+  const handleApproval = async (userId, action) => {
+  try {
+    const token = getToken()
+
+    if (!token) {
+      alert('Your session has expired. Please log in again.')
+      return
+    }
+
+    const response = await fetch(
+      `http://127.0.0.1:8000/api/admin/users/${userId}/${action}/`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    const data = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      alert(data.detail || data.message || 'Unable to update user approval.')
+      return
+    }
+
+    const newStatus = action === 'approve' ? 'approved' : 'rejected'
+
+    setUsers((currentUsers) =>
+      currentUsers.map((user) =>
+        user.id === userId
+          ? {
+              ...user,
+              approval_status: newStatus,
+              approvalStatus: newStatus,
+              is_approved: action === 'approve',
+            }
+          : user
+      )
+    )
+
+    alert(
+      data.message ||
+        (action === 'approve'
+          ? 'User approved successfully!'
+          : 'User rejected successfully!')
+    )
+
+    await fetchStats()
+  } catch (error) {
+    console.error('Approval error:', error)
+    alert('Unable to connect to the server.')
+  }
+}
   // HANDLE FLIGHT FORM INPUTS
   const handleFlightChange = (e) => {
     setFlightForm({
@@ -511,29 +571,27 @@ function AdminDashboard() {
                         </td>
 
                         <td>
-                          {approvalStatus === 'pending' ? (
-                            <div className="action-buttons">
-                              <button
-                                className="approve-btn"
-                                onClick={() =>
-                                  handleApproval(user.id, 'approve')
-                                }
-                              >
-                                Approve
-                              </button>
 
-                              <button
-                                className="reject-btn"
-                                onClick={() =>
-                                  handleApproval(user.id, 'reject')
-                                }
-                              >
-                                Reject
-                              </button>
-                            </div>
-                          ) : (
-                            <span className="no-action">—</span>
-                          )}
+<div className="action-buttons">
+  {approvalStatus !== 'approved' && (
+    <button
+      className="approve-btn"
+      onClick={() => handleApproval(user.id, 'approve')}
+    >
+      Approve
+    </button>
+  )}
+
+  {approvalStatus !== 'rejected' && (
+    <button
+      className="reject-btn"
+      onClick={() => handleApproval(user.id, 'reject')}
+    >
+      Reject
+    </button>
+  )}
+</div>
+
                         </td>
                       </tr>
                     )
@@ -873,19 +931,32 @@ function AdminDashboard() {
                         </span>
                       </td>
 
-                      <td>
-                        <span
-                          className={`status-badge ${
-                            booking.payment_status || ''
-                          }`}
-                        >
-                          {booking.payment_status || '—'}
-                        </span>
-                        <br />
-                        <small>
-                          {booking.payment_method || 'Not selected'}
-                        </small>
-                      </td>
+
+<td>
+  <span
+    className={`status-badge ${booking.payment_status || ''}`}
+  >
+    {(booking.payment_status || '—').replace('_', ' ')}
+  </span>
+
+  <br />
+
+  <small>
+    {booking.payment_method || 'Not selected'}
+  </small>
+
+  {booking.payment_status === 'refund_pending' && (
+    <div className="action-buttons">
+      <button
+        className="approve-btn"
+        onClick={() => handleProcessRefund(booking.id)}
+      >
+        Process Refund
+      </button>
+    </div>
+  )}
+</td>
+
                     </tr>
                   ))}
                 </tbody>

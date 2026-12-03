@@ -5,6 +5,11 @@ from .models import User
 
 class RegisterSerializer(serializers.ModelSerializer):
 
+    username = serializers.CharField(
+        max_length=150,
+        validators=[]
+    )
+
     password = serializers.CharField(
         write_only=True,
         min_length=8
@@ -19,11 +24,16 @@ class RegisterSerializer(serializers.ModelSerializer):
             'first_name',
             'last_name',
             'password',
+            'approval_status',
         ]
+
+        read_only_fields = ['id', 'approval_status']
 
     def create(self, validated_data):
         user = User.objects.create_user(**validated_data)
         return user
+
+
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework.exceptions import AuthenticationFailed
 

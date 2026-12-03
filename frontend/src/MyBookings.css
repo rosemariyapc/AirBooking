@@ -1,0 +1,255 @@
+
+.my-trips-page {
+  min-height: 100vh;
+  padding: 45px 7%;
+  background: #f3f7fc;
+  box-sizing: border-box;
+}
+
+.my-trips-header {
+  max-width: 1050px;
+  margin: 0 auto 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.my-trips-header h2 {
+  color: #17365d;
+  font-size: 32px;
+  margin: 0 0 8px;
+}
+
+.my-trips-header p {
+  color: #718096;
+  margin: 0;
+  font-size: 15px;
+}
+
+.booking-count {
+  background: #17365d;
+  color: white;
+  padding: 13px 22px;
+  border-radius: 12px;
+  text-align: center;
+  min-width: 110px;
+}
+
+.booking-count span {
+  display: block;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.booking-count small {
+  font-size: 12px;
+}
+
+.bookings-list {
+  max-width: 1050px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.trips-message {
+  max-width: 1050px;
+  margin: 25px auto;
+  padding: 20px;
+  text-align: center;
+  color: #52647a;
+  background: white;
+  border-radius: 12px;
+}
+
+.booking-card {
+  background: white;
+  border-radius: 16px;
+  padding: 25px 30px;
+  box-shadow: 0 5px 22px rgba(25, 55, 90, 0.08);
+  border: 1px solid #e5edf5;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.booking-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 28px rgba(25, 55, 90, 0.13);
+}
+
+.booking-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.booking-label {
+  color: #3294dc;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.3px;
+}
+
+.booking-card-header h3 {
+  color: #17365d;
+  font-size: 22px;
+  margin: 7px 0 0;
+}
+
+.booking-status,
+.payment-status {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.booking-status.confirmed,
+.booking-status.booked,
+.payment-status.paid {
+  background: #e0f5e9;
+  color: #198754;
+}
+
+.booking-status.cancelled {
+  background: #fde8e8;
+  color: #dc3545;
+}
+
+.booking-status.pending,
+.payment-status.pending {
+  background: #fff2d8;
+  color: #b7791f;
+}
+
+.booking-pnr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0;
+  padding: 14px 17px;
+  background: #f3f7fc;
+  border-radius: 9px;
+}
+
+.booking-pnr span,
+.booking-detail span {
+  color: #718096;
+  font-size: 13px;
+}
+
+.booking-pnr strong {
+  color: #17365d;
+  letter-spacing: 1px;
+}
+
+.booking-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  padding: 10px 0 22px;
+}
+
+.booking-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.booking-detail strong {
+  color: #17365d;
+  font-size: 17px;
+}
+
+.booking-card-footer {
+  border-top: 1px solid #e8edf3;
+  padding-top: 18px;
+}
+
+.booking-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pay-now-btn,
+.cancel-booking-btn {
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.pay-now-btn {
+  background: #3294dc;
+  color: white;
+  border: 1px solid #3294dc;
+}
+
+.pay-now-btn:hover {
+  background: #2179bd;
+}
+
+.cancel-booking-btn {
+  background: white;
+  color: #dc3545;
+  border: 1px solid #dc3545;
+}
+
+.cancel-booking-btn:hover {
+  background: #dc3545;
+  color: white;
+}
+
+@media (max-width: 650px) {
+  .my-trips-page {
+    padding: 25px 15px;
+  }
+
+  .my-trips-header {
+    align-items: flex-start;
+  }
+
+  .my-trips-header h2 {
+    font-size: 26px;
+  }
+
+  .booking-count {
+    padding: 10px 13px;
+    min-width: 85px;
+  }
+
+  .booking-card {
+    padding: 20px 16px;
+  }
+
+  .booking-card-header h3 {
+    font-size: 18px;
+  }
+
+  .booking-details-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .booking-pnr {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .booking-actions {
+    justify-content: stretch;
+  }
+
+  .booking-actions button {
+    flex: 1;
+  }
+}

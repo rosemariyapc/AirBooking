@@ -1,4 +1,5 @@
 
+import './MyBookings.css'
 import { useEffect, useState } from 'react'
 
 function MyBookings() {
@@ -39,6 +40,7 @@ function MyBookings() {
 
       alert('Payment successful!')
       window.location.reload()
+
     } catch (error) {
       alert('Unable to connect to the server.')
     }
@@ -74,6 +76,7 @@ function MyBookings() {
 
       alert('Booking cancelled successfully!')
       window.location.reload()
+
     } catch (error) {
       alert('Unable to connect to the server.')
     }
@@ -102,9 +105,13 @@ function MyBookings() {
         }
 
         setBookings(data)
+
         setMessage(
-          data.length === 0 ? 'You have no bookings yet.' : ''
+          data.length === 0
+            ? 'You have no bookings yet.'
+            : ''
         )
+
       } catch (error) {
         setMessage('Unable to connect to the server.')
       }
@@ -113,44 +120,114 @@ function MyBookings() {
     fetchBookings()
   }, [])
 
+  // My Trips page design
   return (
-    <div className="auth-container">
-      <h2>My Trips</h2>
+    <div className="my-trips-page">
 
-      {message && <p>{message}</p>}
-
-      {bookings.map((booking) => (
-        <div key={booking.id}>
-          <h3>{booking.flight_details}</h3>
-
-          <p>PNR: {booking.pnr}</p>
-          <p>Seats: {booking.seats_booked}</p>
-          <p>Total Price: ₹{booking.total_price}</p>
-          <p>Booking Status: {booking.status}</p>
-          <p>Payment Status: {booking.payment_status}</p>
-
-          {booking.payment_status === 'pending' &&
-            booking.status !== 'cancelled' && (
-              <button
-                className="search-button"
-                onClick={() => handlePayment(booking.id)}
-              >
-                Pay Now
-              </button>
-            )}
-
-          {booking.status !== 'cancelled' && (
-            <button
-              className="login-btn"
-              onClick={() => handleCancel(booking.id)}
-            >
-              Cancel Booking
-            </button>
-          )}
-
-          <hr />
+      {/* Page Heading */}
+      <div className="my-trips-header">
+        <div>
+          <h2>My Trips</h2>
+          <p>Manage your bookings and travel details</p>
         </div>
-      ))}
+
+        <div className="booking-count">
+          <span>{bookings.length}</span>
+          <small>Total Bookings</small>
+        </div>
+      </div>
+
+      {/* Messages */}
+      {message && (
+        <div className="trips-message">
+          {message}
+        </div>
+      )}
+
+      {/* Booking Cards */}
+      <div className="bookings-list">
+
+        {bookings.map((booking) => (
+          <div className="booking-card" key={booking.id}>
+
+            {/* Card Header */}
+            <div className="booking-card-header">
+              <div>
+                <span className="booking-label">
+                  FLIGHT BOOKING
+                </span>
+
+                <h3>{booking.flight_details}</h3>
+              </div>
+
+              <span
+                className={`booking-status ${String(booking.status).toLowerCase()}`}
+              >
+                {booking.status}
+              </span>
+            </div>
+
+            {/* PNR Details */}
+            <div className="booking-pnr">
+              <span>Booking Reference (PNR)</span>
+              <strong>{booking.pnr}</strong>
+            </div>
+
+            {/* Booking Information */}
+            <div className="booking-details-grid">
+
+              <div className="booking-detail">
+                <span>Seats Booked</span>
+                <strong>{booking.seats_booked}</strong>
+              </div>
+
+              <div className="booking-detail">
+                <span>Total Price</span>
+                <strong>₹{booking.total_price}</strong>
+              </div>
+
+              <div className="booking-detail">
+                <span>Payment Status</span>
+
+                <strong
+                  className={`payment-status ${String(booking.payment_status).toLowerCase()}`}
+                >
+                  {booking.payment_status}
+                </strong>
+              </div>
+
+            </div>
+
+            {/* Action Buttons */}
+            <div className="booking-card-footer">
+              <div className="booking-actions">
+
+                {booking.payment_status === 'pending' &&
+                  booking.status !== 'cancelled' && (
+                    <button
+                      className="pay-now-btn"
+                      onClick={() => handlePayment(booking.id)}
+                    >
+                      Pay Now
+                    </button>
+                  )}
+
+                {booking.status !== 'cancelled' && (
+                  <button
+                    className="cancel-booking-btn"
+                    onClick={() => handleCancel(booking.id)}
+                  >
+                    Cancel Booking
+                  </button>
+                )}
+
+              </div>
+            </div>
+
+          </div>
+        ))}
+
+      </div>
     </div>
   )
 }

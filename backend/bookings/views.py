@@ -83,6 +83,7 @@ class BookingDetailView(generics.RetrieveAPIView):
             user=self.request.user
         ).select_related('flight')
 
+
 class BookingCancelView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -104,14 +105,25 @@ class BookingCancelView(APIView):
                 id=booking.flight_id
             )
 
+            # Update payment status based on the previous payment
+            if booking.payment_status == 'paid':
+                booking.payment_status = 'refund_pending'
+            else:
+                booking.payment_status = 'not_paid'
+
             booking.status = 'cancelled'
-            booking.save(update_fields=['status'])
+            booking.save(
+                update_fields=['status', 'payment_status']
+            )
 
             flight.available_seats += booking.seats_booked
             flight.save(update_fields=['available_seats'])
 
         return Response(
-            {'message': 'Booking cancelled successfully.'},
+            {
+                'message': 'Booking cancelled successfully.',
+                'payment_status': booking.payment_status
+            },
             status=status.HTTP_200_OK
         )
 
@@ -173,6 +185,35 @@ class AdminBookingListView(generics.ListAPIView):
             'flight'
         ).all().order_by('-booking_date')
 
+
+class AdminRefundView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        booking = get_object_or_404(Booking, pk=pk)
+
+        if booking.status != 'cancelled':
+            return Response(
+                {'error': 'Only cancelled bookings can be refunded.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if booking.payment_status != 'refund_pending':
+            return Response(
+                {'error': 'This booking does not have a pending refund.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        booking.payment_status = 'refunded'
+        booking.save(update_fields=['payment_status'])
+
+        return Response(
+            {
+                'message': 'Refund marked as processed.',
+                'payment_status': booking.payment_status
+            },
+            status=status.HTTP_200_OK
+        )
 
 
 # Crte your views here.

@@ -19,6 +19,9 @@ class Booking(models.Model):
         ('pending', 'Pending'),
         ('paid', 'Paid'),
         ('failed', 'Failed'),
+        ('refund_pending', 'Refund Pending'),
+        ('refunded', 'Refunded'),
+        ('not_paid', 'Not Paid'),
     ]
 
     PAYMENT_METHODS = [
